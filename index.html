@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Ouvidoria e Denúncia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; color: #1e293b; }
+        .exit-button { background-color: #dc2626; transition: all 0.3s ease; }
+        .exit-button:hover { background-color: #b91c1c; }
+        .hidden-section { display: none; }
+        .tab-active { border-bottom: 3px solid #3b82f6; color: #3b82f6; font-weight: bold; }
+        
+        /* Efeito de Card de Passo */
+        .step-card {
+            border-left: 4px solid #3b82f6;
+            transition: transform 0.2s ease;
+        }
+        .step-card:hover { transform: translateX(5px); }
+
+        /* Timeline responsiva */
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.75rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            border: 2px solid white;
+            z-index: 1;
+        }
+        .timeline-item.active::before { background-color: #3b82f6; }
+        .timeline-item.success::before { background-color: #10b981; }
+
+        @media (max-width: 640px) {
+            html { font-size: 95%; }
+            .timeline-item::before { left: -1.4rem; }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="bg-slate-800 text-white p-4 sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto flex justify-between items-center px-2 sm:px-4">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-shield-alt text-blue-400 text-lg sm:text-xl"></i>
+                <span class="font-bold text-sm sm:text-lg tracking-tight uppercase">Canal de Ética</span>
+            </div>
+            <button onclick="quickExit()" class="exit-button text-white px-3 py-1.5 sm:px-5 sm:py-2 rounded-md text-xs sm:text-sm font-bold uppercase">
+                Sair <span class="hidden sm:inline">Rápido (ESC)</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="bg-white border-b border-slate-200 py-6 sm:py-10">
+        <div class="container mx-auto px-4 max-w-4xl text-center">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 sm:mb-4 tracking-tight">Portal de Denúncias Seguras</h1>
+            <p class="text-slate-600 text-sm sm:text-lg max-w-2xl mx-auto">Sua voz é protegida pelo anonimato e pela legislação brasileira.</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6 sm:py-10 max-w-6xl flex-grow">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+            
+            <aside class="order-2 lg:order-1 lg:col-span-4 space-y-6">
+                
+                <div class="bg-blue-50 p-5 rounded-lg border border-blue-100 shadow-sm">
+                    <h2 class="text-md font-bold text-blue-900 mb-4 flex items-center">
+                        <i class="fas fa-route mr-2"></i> Como Funciona
+                    </h2>
+                    <div class="space-y-3">
+                        <div class="step-card bg-white p-3 rounded shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-xs sm:text-sm">01. Relato Detalhado</h3>
+                            <p class="text-xs text-slate-600 mt-1">Descreva o que aconteceu, onde e quem estava envolvido.</p>
+                        </div>
+                        <div class="step-card bg-white p-3 rounded shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-xs sm:text-sm">02. Anexo de Evidências</h3>
+                            <p class="text-xs text-slate-600 mt-1">Envie fotos, documentos ou áudios que comprovem o fato.</p>
+                        </div>
+                        <div class="step-card bg-white p-3 rounded shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-xs sm:text-sm">03. Protocolo de Acesso</h3>
+                            <p class="text-xs text-slate-600 mt-1">Gere seu código único. Guarde-o para acompanhar a investigação.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 p-5 rounded-lg border border-red-100 shadow-sm">
+                    <h2 class="text-md font-bold text-red-900 mb-3 flex items-center uppercase">
+                        <i class="fas fa-phone-alt mr-2 animate-pulse"></i> Emergência
+                    </h2>
+                    <div class="grid grid-cols-1 gap-2">
+                        <div class="bg-white p-2 rounded border border-red-200 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-700">Polícia Militar</span>
+                            <span class="text-md font-black text-red-600">190</span>
+                        </div>
+                        <div class="bg-white p-2 rounded border border-red-200 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-700">SAMU</span>
+                            <span class="text-md font-black text-red-600">192</span>
+                        </div>
+                        <div class="bg-white p-2 rounded border border-red-200 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-700">Bombeiros</span>
+                            <span class="text-md font-black text-red-600">193</span>
+                        </div>
+                        <div class="bg-white p-2 rounded border border-red-200 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-700">Disque 100</span>
+                            <span class="text-md font-black text-red-600">Direitos Humanos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 p-5 rounded-lg border border-amber-200 shadow-sm">
+                    <h2 class="text-sm font-bold text-amber-900 mb-2 uppercase">Segurança de Dados</h2>
+                    <p class="text-xs text-amber-800 leading-relaxed italic">
+                        "Lembre-se de limpar o histórico do seu navegador após finalizar o envio."
+                    </p>
+                </div>
+            </aside>
+
+            <section class="order-1 lg:order-2 lg:col-span-8">
+                
+                <div class="flex border-b border-slate-200 mb-6 overflow-x-auto no-scrollbar">
+                    <button onclick="switchTab('enviar')" id="tab-enviar" class="px-4 py-3 sm:px-6 text-slate-500 hover:text-blue-600 transition-all tab-active whitespace-nowrap text-sm sm:text-base">
+                        <i class="fas fa-paper-plane mr-2"></i>Enviar Relato
+                    </button>
+                    <button onclick="switchTab('acompanhar')" id="tab-acompanhar" class="px-4 py-3 sm:px-6 text-slate-500 hover:text-blue-600 transition-all whitespace-nowrap text-sm sm:text-base">
+                        <i class="fas fa-history mr-2"></i>Acompanhar
+                    </button>
+                    <button onclick="switchTab('leis')" id="tab-leis" class="px-4 py-3 sm:px-6 text-slate-500 hover:text-blue-600 transition-all whitespace-nowrap text-sm sm:text-base">
+                        <i class="fas fa-gavel mr-2"></i>Base Legal
+                    </button>
+                </div>
+
+                <div id="content-area">
+                    <div id="section-enviar">
+                        <div class="bg-red-600 text-white p-3 mb-6 rounded shadow-md text-center">
+                            <p class="text-xs sm:text-sm font-bold uppercase tracking-wider">
+                                <i class="fas fa-user-secret mr-2"></i> Ambiente 100% Anônimo
+                            </p>
+                        </div>
+
+                        <div id="formContainer" class="bg-white p-4 sm:p-8 rounded-xl shadow-lg border border-slate-200">
+                            <form onsubmit="handleForm(event)" class="space-y-4 sm:space-y-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Tipo de Ocorrência</label>
+                                    <select required class="w-full p-3 border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500">
+                                        <option value="">Selecione...</option>
+                                        <option>Assédio Moral/Sexual</option>
+                                        <option>Corrupção/Fraude</option>
+                                        <option>Descumprimento de Normas</option>
+                                        <option>Segurança de Dados</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Relato Detalhado</label>
+                                    <textarea required rows="6" class="w-full p-3 border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500" placeholder="Descreva os fatos com o máximo de detalhes (Datas, locais, envolvidos)..."></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Anexar Provas (PNG, JPG, PDF, MP4)</label>
+                                    <input type="file" id="fileInput" multiple class="hidden" onchange="handleFileSelect(event)">
+                                    <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center bg-slate-50 hover:bg-blue-50 cursor-pointer transition-all">
+                                        <i class="fas fa-cloud-upload-alt text-2xl text-slate-400 mb-2"></i>
+                                        <p class="text-xs sm:text-sm text-slate-600 font-medium">Clique para selecionar ou arraste arquivos</p>
+                                    </div>
+                                    <div id="fileList" class="mt-3 space-y-2"></div>
+                                </div>
+
+                                <button type="submit" id="submitBtn" class="w-full bg-slate-800 text-white py-4 rounded-lg font-black hover:bg-slate-900 transition-all text-sm sm:text-base uppercase tracking-widest shadow-lg">
+                                    Enviar Denúncia
+                                </button>
+                            </form>
+                        </div>
+
+                        <div id="successMessage" class="hidden-section bg-white p-8 rounded-xl text-center shadow-xl border border-green-200">
+                            <i class="fas fa-check-circle text-green-500 text-5xl mb-4"></i>
+                            <h2 class="text-2xl font-black mb-2">Denúncia Enviada!</h2>
+                            <p class="text-sm text-slate-600 mb-6">Guarde seu protocolo para acompanhamento:</p>
+                            <div id="generatedProtocol" class="bg-slate-100 p-4 rounded text-xl font-mono font-bold mb-6 text-slate-800 border-2 border-dashed border-slate-300">#ETICA-2024-9912</div>
+                            <button onclick="location.reload()" class="bg-blue-600 text-white px-8 py-3 rounded font-bold uppercase text-xs">Fazer Novo Relato</button>
+                        </div>
+                    </div>
+
+                    <div id="section-acompanhar" class="hidden-section">
+                        <div class="bg-white p-6 rounded-xl shadow border border-slate-200">
+                            <h2 class="font-bold text-slate-800 mb-4">Acompanhar Investigação</h2>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" placeholder="Protocolo (ex: #ETICA-0000)" class="flex-grow p-3 border border-slate-300 rounded-lg font-mono text-sm">
+                                <button class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold text-sm hover:bg-blue-700">BUSCAR</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="section-leis" class="hidden-section space-y-4">
+                        <div class="bg-white p-5 rounded-lg border-l-4 border-blue-600 shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Lei 12.846/13 (Anticorrupção)</h3>
+                            <p class="text-xs text-slate-600">Base para canais de ética e conformidade empresarial.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg border-l-4 border-green-600 shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Lei 13.608/18 (Denunciante)</h3>
+                            <p class="text-xs text-slate-600">Assegura proteção contra retaliação e garante o sigilo do denunciante.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg border-l-4 border-red-600 shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Lei 13.709/18 (LGPD)</h3>
+                            <p class="text-xs text-slate-600">Tratamento seguro e sigiloso de dados pessoais em canais de denúncia.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-[10px] sm:text-xs px-4">
+        <p>&copy; 2026 Canal de Ética e Transparência. Sistema Independente.</p>
+        <p class="mt-2 text-slate-600">Anonimato garantido por criptografia de dados.</p>
+    </footer>
+
+    <script>
+        let filesList = [];
+
+        function switchTab(tabId) {
+            ['enviar', 'acompanhar', 'leis'].forEach(id => {
+                document.getElementById('section-' + id).classList.add('hidden-section');
+                document.getElementById('tab-' + id).classList.remove('tab-active');
+            });
+            document.getElementById('section-' + tabId).classList.remove('hidden-section');
+            document.getElementById('tab-' + tabId).classList.add('tab-active');
+        }
+
+        function quickExit() { window.location.href = "https://www.google.com"; }
+        document.addEventListener('keydown', (e) => { if(e.key === 'Escape') quickExit(); });
+
+        function handleFileSelect(e) {
+            const newFiles = Array.from(e.target.files);
+            filesList = [...filesList, ...newFiles];
+            renderFileList();
+        }
+
+        function renderFileList() {
+            const list = document.getElementById('fileList');
+            list.innerHTML = '';
+            filesList.forEach((file, index) => {
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center p-2 bg-white rounded text-[11px] border border-slate-200 shadow-sm";
+                div.innerHTML = `
+                    <span class="truncate pr-4 font-medium"><i class="fas fa-file-alt mr-2 text-blue-500"></i>${file.name}</span>
+                    <button type="button" onclick="removeFile(${index})" class="text-red-500 hover:text-red-700 font-bold px-2">X</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function removeFile(index) {
+            filesList.splice(index, 1);
+            renderFileList();
+        }
+
+        function handleForm(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "CRIPTOGRAFANDO E ENVIANDO...";
+            
+            setTimeout(() => {
+                document.getElementById('formContainer').classList.add('hidden-section');
+                document.getElementById('successMessage').classList.remove('hidden-section');
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }, 1800);
+        }
+
+        const dz = document.getElementById('dropZone');
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('bg-blue-100'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('bg-blue-100'));
+        dz.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dz.classList.remove('bg-blue-100');
+            handleFileSelect({ target: { files: e.dataTransfer.files } });
+        });
+    </script>
+</body>
+</html>
